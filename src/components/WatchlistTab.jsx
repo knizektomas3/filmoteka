@@ -1,21 +1,47 @@
 import { useState, useMemo } from "react";
 import { supabase } from "../lib/supabase";
-import { T, F, inp, btnSecondary, btnDanger, cardStyle, useMobile } from "../theme";
+import { T, F, inp, btnPrimary, btnSecondary, btnDanger, cardStyle, useMobile } from "../theme";
 import { useSettings } from "../theme";
-import { uid } from "../utils";
+import { uid, today } from "../utils";
 import {
   Modal, useConfirm, TextInput, SelectInput, Field,
   GenreSelector, Badge, TagList, Empty, TabHeader,
 } from "./primitives";
+import { FilmForm, emptyFilm } from "./FilmyTab";
+import { SerialForm, emptySerial } from "./SerialyTab";
 
 const emptyWatchItem = () => ({ id: uid(), typ: "film", nazev: "", platforma: "", rok: "", zanry: [], poznamka: "" });
 
-export function WatchlistTab({ watchlist, setWatchlist, isAdmin, userId }) {
+const watchToFilm = (item) => ({
+  ...emptyFilm(),
+  nazev: item.nazev ?? "",
+  ceskyNazev: "",
+  zanry: item.zanry ?? [],
+  rok: item.rok ?? "",
+  platforma: item.platforma ?? "",
+});
+
+const watchToSerial = (item) => ({
+  ...emptySerial(),
+  nazev: item.nazev ?? "",
+  ceskyNazev: "",
+  zanry: item.zanry ?? [],
+  rok: item.rok ?? "",
+  platforma: item.platforma ?? "",
+  stav: "Dokoukáno",
+  konecSledovani: today(),
+});
+
+export function WatchlistTab({ watchlist, setWatchlist, herci, reziseri, setFilmy, setSerialy, isAdmin }) {
   const { platformy } = useSettings();
   const [q, setQ] = useState("");
   const [modal, setModal] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(emptyWatchItem());
+
+  // "Označit jako zhlédnutý" stav
+  const [oznacitItem, setOznacitItem] = useState(null);   // původní watchlist položka
+  const [oznacitForm, setOznacitForm] = useState(null);   // formulář film/serial
 
   const filtered = useMemo(() =>
     watchlist.filter(x => !q || x.nazev?.toLowerCase().includes(q.toLowerCase())),
@@ -33,6 +59,8 @@ export function WatchlistTab({ watchlist, setWatchlist, isAdmin, userId }) {
   }, [filtered]);
 
   const [confirm, confirmDialog] = useConfirm();
+
+  // ── Watchlist CRUD ────────────────────────────────────────────────────────
   const closeModal = () => { setModal(false); setForm(emptyWatchItem()); setEditing(null); };
   const openAdd = () => { setEditing(null); setForm(emptyWatchItem()); setModal(true); };
   const openEdit = item => { setEditing(item.id); setForm({ ...item }); setModal(true); };
@@ -55,7 +83,33 @@ export function WatchlistTab({ watchlist, setWatchlist, isAdmin, userId }) {
     if (error) { await confirm("Chyba při mazání: " + error.message, { alert: true, confirmLabel: "OK" }); return; }
     setWatchlist(w => w.filter(x => x.id !== id));
   };
+
+  // ── Označit jako zhlédnutý ────────────────────────────────────────────────
+  const openOznacit = (item) => {
+    setOznacitItem(item);
+    setOznacitForm(item.typ === "serial" ? watchToSerial(item) : watchToFilm(item));
+  };
+  const closeOznacit = () => { setOznacitItem(null); setOznacitForm(null); };
+  const saveOznacit = async () => {
+    if (!oznacitForm?.nazev?.trim()) return;
+    const tabulka = oznacitItem.typ === "serial" ? "serialy" : "filmy";
+    const { error } = await supabase.from(tabulka).insert({ ...oznacitForm });
+    if (error) { await confirm("Chyba při ukládání: " + error.message, { alert: true, confirmLabel: "OK" }); return; }
+
+    if (oznacitItem.typ === "serial") {
+      setSerialy(ss => [oznacitForm, ...ss]);
+    } else {
+      setFilmy(fs => [oznacitForm, ...fs]);
+    }
+
+    // Smaž z watchlistu
+    const { error: delErr } = await supabase.from("watchlist").delete().eq("id", oznacitItem.id);
+    if (!delErr) setWatchlist(w => w.filter(x => x.id !== oznacitItem.id));
+    closeOznacit();
+  };
+
   const u = (k, v) => setForm(d => ({ ...d, [k]: v }));
+  const isMobile = useMobile();
 
   return (
     <div>
@@ -93,7 +147,12 @@ export function WatchlistTab({ watchlist, setWatchlist, isAdmin, userId }) {
                 {item.poznamka && <div style={{ fontSize: 12, color: T.muted, fontStyle: "italic" }}>{item.poznamka}</div>}
               </div>
               {isAdmin && (
-                <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: 14, flexShrink: 0 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginLeft: 14, flexShrink: 0, flexWrap: isMobile ? "wrap" : "nowrap" }}>
+                  <button
+                    onClick={() => openOznacit(item)}
+                    title="Označit jako zhlédnutý"
+                    style={{ ...btnPrimary, fontSize: 11, padding: "5px 10px", whiteSpace: "nowrap" }}
+                  >✓ Zhlédnuto</button>
                   <button onClick={() => openEdit(item)} style={btnSecondary}>Upravit</button>
                   <button onClick={() => del(item.id)} style={btnDanger}>✕</button>
                 </div>
@@ -103,6 +162,7 @@ export function WatchlistTab({ watchlist, setWatchlist, isAdmin, userId }) {
         </div>
       ))}
 
+      {/* Modal – přidat/upravit watchlist položku */}
       <Modal open={modal} title={editing ? "Upravit položku" : "Přidat do watchlistu"} onClose={closeModal} onSave={save}>
         <div style={{ display: "grid", gap: "0 20px" }}>
           <TextInput label="Název" value={form.nazev} onChange={v => u("nazev", v)} placeholder="Název filmu / seriálu" />
@@ -123,6 +183,23 @@ export function WatchlistTab({ watchlist, setWatchlist, isAdmin, userId }) {
           </Field>
         </div>
       </Modal>
+
+      {/* Modal – označit jako zhlédnutý */}
+      {oznacitItem && oznacitForm && (
+        <Modal
+          open={true}
+          title={`Zhlédnuto: ${oznacitItem.nazev}`}
+          onClose={closeOznacit}
+          onSave={saveOznacit}
+          wide
+        >
+          {oznacitItem.typ === "serial"
+            ? <SerialForm data={oznacitForm} setData={setOznacitForm} herci={herci ?? []} />
+            : <FilmForm data={oznacitForm} setData={setOznacitForm} herci={herci ?? []} reziseri={reziseri ?? []} />
+          }
+        </Modal>
+      )}
+
       {confirmDialog}
     </div>
   );

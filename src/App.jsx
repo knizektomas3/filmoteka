@@ -12,6 +12,7 @@ import { HerciTab } from "./components/HerciTab";
 import { ReziseriTab } from "./components/ReziseriTab";
 import { DashboardTab } from "./components/DashboardTab";
 import { BilanceFilmyTab, BilanceSerialyTab } from "./components/BilanceTab";
+import { RokVCislech } from "./components/RokVCislech";
 import { WatchlistTab } from "./components/WatchlistTab";
 import { LoginModal, ResetPasswordModal, SettingsModal } from "./components/AuthModals";
 
@@ -210,7 +211,8 @@ export default function App() {
             {tab === "reziseri" && <ReziseriTab reziseri={reziseri} setReziseri={setReziseri} filmy={filmy} herci={herci} isAdmin={isAdmin} userId={session?.user?.id} />}
             {tab === "bilance-filmy" && <BilanceFilmyTab filmy={filmy} />}
             {tab === "bilance-serialy" && <BilanceSerialyTab serialy={serialy} />}
-            {tab === "watchlist" && <WatchlistTab watchlist={watchlist} setWatchlist={setWatchlist} isAdmin={isAdmin} userId={session?.user?.id} />}
+            {tab === "rok-v-cislech" && <RokVCislech filmy={filmy} serialy={serialy} herci={herci} reziseri={reziseri} />}
+            {tab === "watchlist" && <WatchlistTab watchlist={watchlist} setWatchlist={setWatchlist} herci={herci} reziseri={reziseri} setFilmy={setFilmy} setSerialy={setSerialy} isAdmin={isAdmin} userId={session?.user?.id} />}
           </>
         )}
       </div>

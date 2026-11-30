@@ -26,6 +26,7 @@ export const TABS = [
   { id: "reziseri", label: "Režiséři" },
   { id: "bilance-filmy", label: "Bilance filmů" },
   { id: "bilance-serialy", label: "Bilance seriálů" },
+  { id: "rok-v-cislech", label: "Rok v číslech" },
   { id: "watchlist", label: "Watchlist" },
 ];
 export const PAGE_SIZE = 20;

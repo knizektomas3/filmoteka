@@ -12,7 +12,7 @@ import {
 } from "./primitives";
 
 // ─── emptyFilm ────────────────────────────────────────────────────────────────
-const emptyFilm = () => ({
+export const emptyFilm = () => ({
   id: uid(), datum: today(), nazev: "", ceskyNazev: "", zanry: [], rok: "", platforma: "",
   stopaz: "", reziserIds: [], herciIds: [],
   hodnoceni: null, rewatch: false, ceskyFilm: false, doporuceni: false,
@@ -48,7 +48,7 @@ export function countActiveFilters(f) {
 export { PAGE_SIZE };
 
 // ─── FilmForm ─────────────────────────────────────────────────────────────────
-function FilmForm({ data, setData, herci, reziseri }) {
+export function FilmForm({ data, setData, herci, reziseri }) {
   const { platformy } = useSettings();
   const u = (k, v) => setData(d => ({ ...d, [k]: v }));
   const [tmdbLoading, setTmdbLoading] = useState(false);

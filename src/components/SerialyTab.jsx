@@ -12,7 +12,7 @@ import {
 } from "./primitives";
 
 // ─── emptySerial ──────────────────────────────────────────────────────────────
-const emptySerial = () => ({
+export const emptySerial = () => ({
   id: uid(), nazev: "", ceskyNazev: "", zanry: [], rok: "", platforma: "",
   serie: [], pocetDilu: "", stav: "Sleduji",
   zacatekSledovani: today(), konecSledovani: "",
@@ -33,7 +33,7 @@ const SERIAL_SORT_OPTS = [
 const emptySerialFilters = () => ({ hodnoceniMin: null, platformy: [], zanry: [], stav: [], rokOd: "", rokDo: "" });
 
 // ─── SerialForm ───────────────────────────────────────────────────────────────
-function SerialForm({ data, setData, herci }) {
+export function SerialForm({ data, setData, herci }) {
   const { platformy } = useSettings();
   const u = (k, v) => setData(d => ({ ...d, [k]: v }));
   const [tmdbLoading, setTmdbLoading] = useState(false);
