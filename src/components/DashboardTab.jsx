@@ -71,7 +71,7 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
   // Filmy roku
   const filmyRoku = filmy
     .filter(f => f.filmRoku)
-    .sort((a, b) => (b.datum ?? "").localeCompare(a.datum ?? ""));
+    .sort((a, b) => (parseInt(b.rok) || 0) - (parseInt(a.rok) || 0));
 
   // Filmový streak
   const allViewDates = new Set([
@@ -176,7 +176,7 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
                   onMouseLeave={e => e.currentTarget.style.background = "transparent"}
                 >
                   <div style={{ fontFamily: F.mono, fontSize: 11, color: T.muted }}>
-                    {f.datum?.slice(0, 4)}
+                    {f.rok || f.datum?.slice(0, 4)}
                   </div>
                   <div style={{ fontFamily: F.display, fontSize: 15, fontWeight: 500, color: T.text, letterSpacing: "-0.01em" }}>
                     {f.ceskyNazev || f.nazev}
