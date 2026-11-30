@@ -137,7 +137,7 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
       <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1.55fr 1fr", gap: 44 }}>
         {/* LEFT — nedávno zhlédnuté */}
         <div>
-          <DashSectionHead title="Naposledy zhlédnuté" meta={`${recent.length} záznamů`} />
+          <DashSectionHead title="Naposledy zhlédnuté" />
           {recent.length === 0 && <div style={{ fontFamily: F.mono, fontSize: 12, color: T.muted }}>Žádné záznamy.</div>}
           {recent.map((item, i) => (
             <div key={item.id + item._type} style={{
@@ -164,7 +164,7 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
           ))}
           {filmyRoku.length > 0 && (
             <div style={{ marginTop: 32 }}>
-              <DashSectionHead title="Filmy roku" meta={`${filmyRoku.length} ${filmyRoku.length === 1 ? "film" : "filmy"}`} />
+              <DashSectionHead title="Filmy roku" />
               {filmyRoku.map((f, i) => (
                 <div key={f.id} onClick={() => setDetail({ ...f, _type: "film" })} style={{
                   display: "grid", gridTemplateColumns: "44px 1fr 36px",
