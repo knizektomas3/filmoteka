@@ -148,9 +148,10 @@ export default function App() {
     };
   }, []);
 
-  const setTop10 = (ids) => {
+  const setTop10 = async (ids) => {
     setTop10Ids(ids);
-    supabase.from("nastaveni").upsert({ id: 1, top10: ids }, { onConflict: "id" }).catch(err => console.error("Top10:", err));
+    const { error } = await supabase.from("nastaveni").update({ top10: ids }).eq("id", 1);
+    if (error) alert("Top 10 se nepodařilo uložit: " + error.message);
   };
 
   const isMobile = useIsMobile();
