@@ -321,7 +321,7 @@ function GenreSelector({ value = [], onChange }) {
             padding: "3px 9px", borderRadius: 20, fontSize: 12, cursor: "pointer",
             border: `1px solid ${value.includes(g) ? T.gold : T.border}`,
             background: value.includes(g) ? T.gold : "transparent",
-            color: value.includes(g) ? "#0b0b0d" : T.muted,
+            color: value.includes(g) ? T.bg : T.muted,
             fontWeight: value.includes(g) ? 600 : 400,
           }}>{g}</button>
         ))}
