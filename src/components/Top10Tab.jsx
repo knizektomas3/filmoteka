@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import { T, F, useMobile } from "../theme";
 import { FilmDetailModal } from "./FilmyTab";
 
-export function Top10Tab({ filmy, top10Ids, setTop10, isAdmin }) {
+export function Top10Tab({ filmy, reziseri = [], top10Ids, setTop10, isAdmin }) {
   const isMobile = useMobile();
   const [q, setQ] = useState("");
   const [detail, setDetail] = useState(null);
@@ -116,7 +116,7 @@ export function Top10Tab({ filmy, top10Ids, setTop10, isAdmin }) {
                   <div style={{ fontFamily: F.sans, fontSize: 11, color: T.muted, fontStyle: "italic" }}>{film.nazev}</div>
                 )}
                 <div style={{ fontFamily: F.mono, fontSize: 10, color: T.muted, marginTop: 2 }}>
-                  {[film.rok, film.platforma, (film.zanry ?? []).slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
+                  {[film.rok, reziseri.filter(r => (film.reziserIds ?? []).includes(r.id)).map(r => r.jmeno).join(", ") || null, (film.zanry ?? []).slice(0, 2).join(", ")].filter(Boolean).join(" · ")}
                 </div>
               </div>
               {/* Hodnocení */}
@@ -172,7 +172,7 @@ export function Top10Tab({ filmy, top10Ids, setTop10, isAdmin }) {
                       >
                         <div style={{ fontFamily: F.display, fontSize: 14, fontWeight: 500, color: T.text }}>{film.nazev}</div>
                         <div style={{ fontFamily: F.mono, fontSize: 10, color: T.muted }}>
-                          {[film.rok, film.platforma].filter(Boolean).join(" · ")}
+                          {[film.rok, reziseri.filter(r => (film.reziserIds ?? []).includes(r.id)).map(r => r.jmeno).join(", ") || null].filter(Boolean).join(" · ")}
                           {film.hodnoceni ? ` · ${film.hodnoceni}/10` : ""}
                         </div>
                       </div>

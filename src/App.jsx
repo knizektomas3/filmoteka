@@ -228,7 +228,7 @@ export default function App() {
             {tab === "bilance-serialy" && <BilanceSerialyTab serialy={serialy} />}
             {tab === "rok-v-cislech" && <RokVCislech filmy={filmy} serialy={serialy} herci={herci} reziseri={reziseri} />}
             {tab === "watchlist" && <WatchlistTab watchlist={watchlist} setWatchlist={setWatchlist} herci={herci} reziseri={reziseri} setFilmy={setFilmy} setSerialy={setSerialy} isAdmin={isAdmin} userId={session?.user?.id} />}
-            {tab === "top10" && <Top10Tab filmy={filmy} top10Ids={top10Ids} setTop10={setTop10} isAdmin={isAdmin} />}
+            {tab === "top10" && <Top10Tab filmy={filmy} reziseri={reziseri} top10Ids={top10Ids} setTop10={setTop10} isAdmin={isAdmin} />}
           </>
         )}
       </div>
