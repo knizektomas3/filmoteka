@@ -68,6 +68,40 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
     .slice(0, 5);
   const maxHerec = topHerci[0]?.count || 1;
 
+  // Filmy roku
+  const filmyRoku = filmy
+    .filter(f => f.filmRoku)
+    .sort((a, b) => (b.datum ?? "").localeCompare(a.datum ?? ""));
+
+  // Filmový streak
+  const allViewDates = new Set([
+    ...filmy.map(f => f.datum).filter(Boolean),
+    ...serialy.map(s => s.konecSledovani || s.zacatekSledovani).filter(Boolean),
+  ]);
+  const sortedDates = Array.from(allViewDates).sort();
+
+  const calcStreak = (fromDate) => {
+    let streak = 0;
+    let d = new Date(fromDate);
+    while (true) {
+      const key = d.toISOString().slice(0, 10);
+      if (!allViewDates.has(key)) break;
+      streak++;
+      d.setDate(d.getDate() - 1);
+    }
+    return streak;
+  };
+
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const yesterdayStr = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const currentStreak = allViewDates.has(todayStr)
+    ? calcStreak(todayStr)
+    : allViewDates.has(yesterdayStr)
+      ? calcStreak(yesterdayStr)
+      : 0;
+
+  const longestStreak = sortedDates.reduce((max, d) => Math.max(max, calcStreak(d)), 0);
+
   return (
     <div>
       {/* Masthead */}
@@ -84,6 +118,9 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
 
           <div style={{ maxWidth: 500, fontSize: 15, color: T.inkSoft, lineHeight: 1.55 }}>
             Ve sbírce je <strong style={{ color: T.text }}>{filmy.length} filmů</strong> a <strong style={{ color: T.text }}>{serialy.length} seriálů</strong>. Průměrné hodnocení <strong style={{ color: T.text }}>{avgRating}</strong>.
+            {currentStreak > 1 && (
+              <span> Aktuální streak: <strong style={{ color: T.gold }}>🔥 {currentStreak} dní</strong>.</span>
+            )}
           </div>
         </div>
         {!isMobile && (
@@ -91,6 +128,7 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
             <DashKV label={now.toLocaleString("cs", { month: "long" })} value={totalThisMonth} suffix="položek" />
             <DashKV label={`Rok ${currentYear}`} value={totalThisYear} suffix="položek" />
             <DashKV label="Průměr" value={avgRating} suffix="/10" />
+            {currentStreak > 1 && <DashKV label="Streak" value={`🔥 ${currentStreak}`} suffix="dní" />}
           </div>
         )}
       </div>
@@ -124,6 +162,31 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
               <div style={{ textAlign: "right" }}><Rating value={item.hodnoceni} /></div>
             </div>
           ))}
+          {filmyRoku.length > 0 && (
+            <div style={{ marginTop: 32 }}>
+              <DashSectionHead title="Filmy roku" meta={`${filmyRoku.length} ${filmyRoku.length === 1 ? "film" : "filmy"}`} />
+              {filmyRoku.map((f, i) => (
+                <div key={f.id} onClick={() => setDetail({ ...f, _type: "film" })} style={{
+                  display: "grid", gridTemplateColumns: "44px 1fr 36px",
+                  gap: 12, padding: "11px 0",
+                  borderBottom: i < filmyRoku.length - 1 ? `1px solid ${T.border}` : "none",
+                  alignItems: "baseline", cursor: "pointer",
+                }}
+                  onMouseEnter={e => e.currentTarget.style.background = T.elevated}
+                  onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+                >
+                  <div style={{ fontFamily: F.mono, fontSize: 11, color: T.muted }}>
+                    {f.datum?.slice(0, 4)}
+                  </div>
+                  <div style={{ fontFamily: F.display, fontSize: 15, fontWeight: 500, color: T.text, letterSpacing: "-0.01em" }}>
+                    {f.ceskyNazev || f.nazev}
+                    <span style={{ fontFamily: F.mono, fontSize: 9, color: T.gold, marginLeft: 6 }}>⭐</span>
+                  </div>
+                  <div style={{ textAlign: "right" }}><Rating value={f.hodnoceni} /></div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* RIGHT */}
@@ -207,6 +270,21 @@ export function DashboardTab({ filmy, serialy, herci, reziseri }) {
                   <span style={{ fontFamily: F.mono, fontSize: 11, color: T.text, textAlign: "right" }}>{h.count}</span>
                 </div>
               ))}
+            </div>
+          )}
+          {longestStreak > 1 && (
+            <div style={{ marginTop: 32 }}>
+              <DashSectionHead title="Streaky" meta="po sobě jdoucí dny" tight />
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginTop: 8 }}>
+                <div>
+                  <div style={{ fontFamily: F.mono, fontSize: 10, color: T.muted, marginBottom: 4 }}>Aktuální</div>
+                  <div style={{ fontFamily: F.display, fontSize: 24, fontWeight: 700, color: currentStreak > 1 ? T.gold : T.muted }}>{currentStreak > 0 ? `🔥 ${currentStreak}` : "—"}</div>
+                </div>
+                <div>
+                  <div style={{ fontFamily: F.mono, fontSize: 10, color: T.muted, marginBottom: 4 }}>Nejdelší</div>
+                  <div style={{ fontFamily: F.display, fontSize: 24, fontWeight: 700, color: T.text }}>{longestStreak}</div>
+                </div>
+              </div>
             </div>
           )}
         </div>

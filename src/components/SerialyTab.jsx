@@ -4,7 +4,7 @@ import { T, F, inp, btnSecondary, btnDanger, useMobile } from "../theme";
 import { useSettings } from "../theme";
 import { SERIE, STAV_SERIALU, PAGE_SIZE } from "../constants";
 import { useEscClose } from "../hooks";
-import { fmtDate, uid, today, fetchTmdbCeskyNazev } from "../utils";
+import { fmtDate, uid, today, fetchTmdbData } from "../utils";
 import {
   Modal, useConfirm, TextInput, SelectInput,
   GenreSelector, RatingInput, PersonSearch, Rating, Pagination, Empty,
@@ -16,7 +16,7 @@ export const emptySerial = () => ({
   id: uid(), nazev: "", ceskyNazev: "", zanry: [], rok: "", platforma: "",
   serie: [], pocetDilu: "", stav: "Sleduji",
   zacatekSledovani: today(), konecSledovani: "",
-  hodnoceni: null, herciIds: [],
+  hodnoceni: null, herciIds: [], posterUrl: "",
 });
 
 // ─── SERIAL_SORT_OPTS ─────────────────────────────────────────────────────────
@@ -39,8 +39,9 @@ export function SerialForm({ data, setData, herci }) {
   const [tmdbLoading, setTmdbLoading] = useState(false);
   const nacistZTmdb = async () => {
     setTmdbLoading(true);
-    const nazev = await fetchTmdbCeskyNazev(data.nazev, data.rok, "tv");
-    if (nazev) u("ceskyNazev", nazev);
+    const result = await fetchTmdbData(data.nazev, data.rok, "tv");
+    if (result.ceskyNazev) u("ceskyNazev", result.ceskyNazev);
+    if (result.posterUrl) u("posterUrl", result.posterUrl);
     setTmdbLoading(false);
   };
   return (

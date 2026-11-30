@@ -7,6 +7,10 @@ const MESICE = [
   "ledna", "února", "března", "dubna", "května", "června",
   "července", "srpna", "září", "října", "listopadu", "prosince",
 ];
+const MESICE_4PAD = [
+  "leden", "únor", "březen", "duben", "květen", "červen",
+  "červenec", "srpen", "září", "říjen", "listopad", "prosinec",
+];
 
 function hvezdicky(h: number | null) {
   if (!h) return "";
@@ -102,7 +106,7 @@ Deno.serve(async (req) => {
 
   const doporucene = vsechnyFilmy.filter((f) => f.doporuceni);
   const ostatni = vsechnyFilmy.filter((f) => !f.doporuceni);
-  const mesicNazev = `${MESICE[month - 1]} ${year}`;
+  const mesicNazev = `${MESICE_4PAD[month - 1]} ${year}`;
 
   const bodyRows =
     section(doporucene, `⭐ Doporučuji (${doporucene.length})`, true) +

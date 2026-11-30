@@ -14,6 +14,7 @@ import { DashboardTab } from "./components/DashboardTab";
 import { BilanceFilmyTab, BilanceSerialyTab } from "./components/BilanceTab";
 import { RokVCislech } from "./components/RokVCislech";
 import { WatchlistTab } from "./components/WatchlistTab";
+import { Top10Tab } from "./components/Top10Tab";
 import { LoginModal, ResetPasswordModal, SettingsModal } from "./components/AuthModals";
 
 export default function App() {
@@ -22,6 +23,7 @@ export default function App() {
   const [herci, setHerci] = useState([]);
   const [reziseri, setReziseri] = useState([]);
   const [watchlist, setWatchlist] = useState([]);
+  const [top10Ids, setTop10Ids] = useState([]);
   const [loading, setLoading] = useState(true);
   const [fetchError, setFetchError] = useState(null);
   const [session, setSession] = useState(null);
@@ -80,6 +82,7 @@ export default function App() {
           if (n.data) {
             if (n.data.platformy?.length) setPlatformyState(n.data.platformy);
             if (n.data.narodnosti?.length) setNarodnostiState(n.data.narodnosti);
+            if (n.data?.top10?.length) setTop10Ids(n.data.top10);
           }
           if (!opts.silent) {
             setLoading(false);
@@ -138,6 +141,11 @@ export default function App() {
       supabase.removeChannel(realtimeChannel);
     };
   }, []);
+
+  const setTop10 = (ids) => {
+    setTop10Ids(ids);
+    supabase.from("nastaveni").upsert({ id: 1, top10: ids }, { onConflict: "id" }).catch(err => console.error("Top10:", err));
+  };
 
   const isMobile = useIsMobile();
   const isAdmin = !!session;
@@ -213,6 +221,7 @@ export default function App() {
             {tab === "bilance-serialy" && <BilanceSerialyTab serialy={serialy} />}
             {tab === "rok-v-cislech" && <RokVCislech filmy={filmy} serialy={serialy} herci={herci} reziseri={reziseri} />}
             {tab === "watchlist" && <WatchlistTab watchlist={watchlist} setWatchlist={setWatchlist} herci={herci} reziseri={reziseri} setFilmy={setFilmy} setSerialy={setSerialy} isAdmin={isAdmin} userId={session?.user?.id} />}
+            {tab === "top10" && <Top10Tab filmy={filmy} top10Ids={top10Ids} setTop10={setTop10} isAdmin={isAdmin} />}
           </>
         )}
       </div>

@@ -38,8 +38,8 @@ export async function stahnoutZalohu() {
 }
 
 const TMDB_KEY = import.meta.env.VITE_TMDB_API_KEY;
-export async function fetchTmdbCeskyNazev(nazev, rok, typ = "movie") {
-  if (!TMDB_KEY || !nazev) return null;
+export async function fetchTmdbData(nazev, rok, typ = "movie") {
+  if (!TMDB_KEY || !nazev) return { ceskyNazev: null, posterUrl: null };
   const endpoint = typ === "tv" ? "search/tv" : "search/movie";
   const getTitle = (item) => (typ === "tv" ? item.name : item.title) || null;
   const search = async (withYear) => {
@@ -60,8 +60,9 @@ export async function fetchTmdbCeskyNazev(nazev, rok, typ = "movie") {
   try {
     let item = await search(true);
     if (!item) item = await search(false);
-    if (!item) return null;
+    if (!item) return { ceskyNazev: null, posterUrl: null };
     const nazevCs = getTitle(item);
-    return nazevCs && nazevCs !== nazev ? nazevCs : null;
-  } catch (e) { console.error("TMDB error:", e); return null; }
+    const posterUrl = item.poster_path ? `https://image.tmdb.org/t/p/w300${item.poster_path}` : null;
+    return { ceskyNazev: nazevCs && nazevCs !== nazev ? nazevCs : null, posterUrl };
+  } catch (e) { console.error("TMDB error:", e); return { ceskyNazev: null, posterUrl: null }; }
 }

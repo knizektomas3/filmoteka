@@ -4,7 +4,7 @@ import { T, F, inp, btnPrimary, btnSecondary, btnDanger, cardStyle, useMobile } 
 import { PAGE_SIZE } from "../constants";
 import { useSettings } from "../theme";
 import { useEscClose } from "../hooks";
-import { fmtDate, uid, today, fetchTmdbCeskyNazev } from "../utils";
+import { fmtDate, uid, today, fetchTmdbData } from "../utils";
 import {
   Modal, useConfirm, Field, TextInput, SelectInput, CheckInput,
   GenreSelector, RatingInput, PersonSearch, Rating, Pagination, Empty,
@@ -15,7 +15,7 @@ import {
 export const emptyFilm = () => ({
   id: uid(), datum: today(), nazev: "", ceskyNazev: "", zanry: [], rok: "", platforma: "",
   stopaz: "", reziserIds: [], herciIds: [],
-  hodnoceni: null, rewatch: false, ceskyFilm: false, doporuceni: false,
+  hodnoceni: null, rewatch: false, ceskyFilm: false, doporuceni: false, filmRoku: false, posterUrl: "",
 });
 
 // ─── FILM_SORT_OPTS ───────────────────────────────────────────────────────────
@@ -54,8 +54,9 @@ export function FilmForm({ data, setData, herci, reziseri }) {
   const [tmdbLoading, setTmdbLoading] = useState(false);
   const nacistZTmdb = async () => {
     setTmdbLoading(true);
-    const nazev = await fetchTmdbCeskyNazev(data.nazev, data.rok, "movie");
-    if (nazev) u("ceskyNazev", nazev);
+    const result = await fetchTmdbData(data.nazev, data.rok, "movie");
+    if (result.ceskyNazev) u("ceskyNazev", result.ceskyNazev);
+    if (result.posterUrl) u("posterUrl", result.posterUrl);
     setTmdbLoading(false);
   };
   return (
@@ -93,6 +94,7 @@ export function FilmForm({ data, setData, herci, reziseri }) {
         <CheckInput label="Rewatch" checked={data.rewatch} onChange={v => u("rewatch", v)} />
         <CheckInput label="Český film" checked={data.ceskyFilm} onChange={v => u("ceskyFilm", v)} />
         <CheckInput label="Doporučil bych" checked={data.doporuceni} onChange={v => u("doporuceni", v)} />
+        <CheckInput label="Film roku ⭐" checked={data.filmRoku} onChange={v => u("filmRoku", v)} />
       </Field>
     </div>
   );
@@ -182,6 +184,10 @@ export function FilmDetailModal({ film: initialFilm, filmy, herci, reziseri, onC
             {/* LEFT — metadata + obsazení */}
             <div>
               <div style={{ fontFamily: F.mono, fontSize: 10, color: T.muted, letterSpacing: "0.12em", textTransform: "uppercase", paddingBottom: 6, borderBottom: `1px solid ${T.text}`, marginBottom: 10 }}>Informace</div>
+              {film.posterUrl && (
+                <img src={film.posterUrl} alt={film.nazev}
+                  style={{ width: "100%", borderRadius: 6, marginBottom: 16, display: "block", border: `1px solid ${T.border}` }} />
+              )}
               {[
                 ["datum", film.datum ? fmtDate(film.datum) : null],
                 ["rok výroby", film.rok],
@@ -328,6 +334,7 @@ function FilmCard({ film, herci, reziseri, onEdit, onDelete, onDetail, isAdmin }
         <div>
           <Rating value={film.hodnoceni} />
           {film.doporuceni && <div style={{ fontFamily: F.mono, fontSize: 9, color: T.gold, letterSpacing: "0.1em", marginTop: 3 }}>★ rec</div>}
+          {film.filmRoku && <div style={{ fontFamily: F.mono, fontSize: 9, color: T.gold, letterSpacing: "0.1em", marginTop: 2 }}>⭐ film roku</div>}
         </div>
         {isAdmin && <div style={{ display: "flex", gap: 4, marginLeft: "auto" }}>
           <button onClick={() => onEdit(film)} style={{ ...btnSecondary, padding: "3px 8px", fontSize: 10 }}>upravit</button>
