@@ -132,6 +132,12 @@ export default function App() {
         else if (payload.eventType === "UPDATE") setWatchlist(ws => ws.map(w => w.id === payload.new.id ? payload.new : w));
         else if (payload.eventType === "DELETE") setWatchlist(ws => ws.filter(w => w.id !== payload.old.id));
       })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "nastaveni" }, payload => {
+        const d = payload.new;
+        if (d.platformy?.length) setPlatformyState(d.platformy);
+        if (d.narodnosti?.length) setNarodnostiState(d.narodnosti);
+        if (d.top10) setTop10Ids(d.top10);
+      })
       .subscribe((status) => {
         if (status === "SUBSCRIBED") fetchAll({ silent: true }).catch(err => console.error("Realtime refresh selhal:", err));
       });
