@@ -5,36 +5,90 @@ import { useSettings } from "../theme";
 import { useEscClose } from "../hooks";
 
 export function LoginModal({ open, onClose }) {
+  const [mode, setMode] = useState("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [password2, setPassword2] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [registered, setRegistered] = useState(false);
+
+  const reset = () => { setEmail(""); setPassword(""); setPassword2(""); setError(""); setRegistered(false); };
+  const switchMode = (m) => { setMode(m); setError(""); };
 
   const login = async () => {
     setLoading(true); setError("");
     const { error: err } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (err) setError("Nesprávný e-mail nebo heslo.");
-    else onClose();
+    else { reset(); onClose(); }
+  };
+
+  const register = async () => {
+    if (password.length < 6) { setError("Heslo musí mít alespoň 6 znaků."); return; }
+    if (password !== password2) { setError("Hesla se neshodují."); return; }
+    setLoading(true); setError("");
+    const { error: err } = await supabase.auth.signUp({ email, password });
+    setLoading(false);
+    if (err) setError(err.message);
+    else setRegistered(true);
   };
 
   if (!open) return null;
+
+  const tabBtn = (active) => ({
+    flex: 1, padding: "8px 0", border: "none", background: "none",
+    cursor: "pointer", fontFamily: F.sans, fontSize: 13, fontWeight: active ? 600 : 400,
+    color: active ? T.text : T.muted,
+    borderBottom: `2px solid ${active ? T.text : "transparent"}`,
+    marginBottom: -1, letterSpacing: "-0.01em",
+  });
+
+  if (registered) return (
+    <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
+      <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, width: 340, padding: 28 }}>
+        <div style={{ fontSize: 16, fontWeight: 700, color: T.text, fontFamily: F.display, marginBottom: 12 }}>Registrace dokončena</div>
+        <div style={{ fontSize: 13, color: T.muted, marginBottom: 20, lineHeight: 1.6 }}>
+          Zkontroluj svůj e-mail a klikni na potvrzovací odkaz. Pak se přihlas.
+        </div>
+        <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <button onClick={() => { reset(); switchMode("login"); }} style={btnPrimary}>Přihlásit se</button>
+        </div>
+      </div>
+    </div>
+  );
+
   return (
     <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000 }}>
       <div style={{ background: T.surface, border: `1px solid ${T.border}`, borderRadius: 8, width: 340, padding: 28 }}>
-        <div style={{ fontSize: 16, fontWeight: 700, color: T.text, fontFamily: F.display, marginBottom: 20 }}>Přihlásit se</div>
+        <div style={{ display: "flex", borderBottom: `1px solid ${T.border}`, marginBottom: 20 }}>
+          <button style={tabBtn(mode === "login")} onClick={() => switchMode("login")}>Přihlásit</button>
+          <button style={tabBtn(mode === "register")} onClick={() => switchMode("register")}>Registrovat</button>
+        </div>
         <div style={{ marginBottom: 12 }}>
           <label style={{ fontSize: 10, color: T.muted, textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: 4 }}>E-mail</label>
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} style={inp} onKeyDown={e => e.key === "Enter" && login()} />
+          <input type="email" value={email} onChange={e => setEmail(e.target.value)} style={inp}
+            onKeyDown={e => e.key === "Enter" && (mode === "login" ? login() : register())} autoFocus />
         </div>
-        <div style={{ marginBottom: 16 }}>
+        <div style={{ marginBottom: mode === "register" ? 12 : 16 }}>
           <label style={{ fontSize: 10, color: T.muted, textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: 4 }}>Heslo</label>
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} style={inp} onKeyDown={e => e.key === "Enter" && login()} />
+          <input type="password" value={password} onChange={e => setPassword(e.target.value)} style={inp}
+            onKeyDown={e => e.key === "Enter" && (mode === "login" ? login() : null)} />
         </div>
+        {mode === "register" && (
+          <div style={{ marginBottom: 16 }}>
+            <label style={{ fontSize: 10, color: T.muted, textTransform: "uppercase", letterSpacing: "0.1em", display: "block", marginBottom: 4 }}>Zopakovat heslo</label>
+            <input type="password" value={password2} onChange={e => setPassword2(e.target.value)} style={inp}
+              onKeyDown={e => e.key === "Enter" && register()} />
+          </div>
+        )}
         {error && <div style={{ fontSize: 12, color: T.danger, marginBottom: 12 }}>{error}</div>}
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
           <button onClick={onClose} style={btnSecondary}>Zrušit</button>
-          <button onClick={login} style={btnPrimary} disabled={loading}>{loading ? "..." : "Přihlásit"}</button>
+          {mode === "login"
+            ? <button onClick={login} style={btnPrimary} disabled={loading}>{loading ? "..." : "Přihlásit"}</button>
+            : <button onClick={register} style={btnPrimary} disabled={loading}>{loading ? "..." : "Registrovat"}</button>
+          }
         </div>
       </div>
     </div>

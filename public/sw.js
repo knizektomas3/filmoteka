@@ -1,4 +1,4 @@
-const CACHE = 'filmoteka-v3'
+const CACHE = 'filmoteka-v4'
 
 self.addEventListener('install', () => {
   self.skipWaiting()

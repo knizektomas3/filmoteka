@@ -33,11 +33,13 @@ export default function App() {
   const [narodnosti, setNarodnostiState] = useState(NARODNOSTI);
   const setPlatformy = (vals) => {
     setPlatformyState(vals);
-    supabase.from("nastaveni").upsert({ id: 1, platformy: vals }, { onConflict: "id" }).catch(err => console.error("Nastavení:", err));
+    if (!session) return;
+    supabase.from("nastaveni").upsert({ user_id: session.user.id, platformy: vals }, { onConflict: "user_id" }).catch(err => console.error("Nastavení:", err));
   };
   const setNarodnosti = (vals) => {
     setNarodnostiState(vals);
-    supabase.from("nastaveni").upsert({ id: 1, narodnosti: vals }, { onConflict: "id" }).catch(err => console.error("Nastavení:", err));
+    if (!session) return;
+    supabase.from("nastaveni").upsert({ user_id: session.user.id, narodnosti: vals }, { onConflict: "user_id" }).catch(err => console.error("Nastavení:", err));
   };
   const [resetModal, setResetModal] = useState(() => {
     const h = window.location.hash;
@@ -55,13 +57,6 @@ export default function App() {
     document.body.style.margin = "0";
     document.body.style.background = T.bg;
 
-    // Auth
-    supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
-      setSession(s);
-      if (event === "PASSWORD_RECOVERY") setResetModal(true);
-    });
-
     const fetchAll = (opts = {}) => {
       const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout načítání (15s)")), 15000));
       return Promise.race([
@@ -71,7 +66,7 @@ export default function App() {
           supabase.from("filmy").select("*").range(0, 999),
           supabase.from("serialy").select("*").range(0, 999),
           supabase.from("watchlist").select("*").range(0, 999),
-          supabase.from("nastaveni").select("*").eq("id", 1).single(),
+          supabase.from("nastaveni").select("*").maybeSingle(),
         ]).then(([h, r, f, s, w, n]) => {
           setHerci(h.data ?? []);
           setReziseri(r.data ?? []);
@@ -95,6 +90,33 @@ export default function App() {
         timeout
       ]);
     };
+
+    const clearData = () => {
+      setFilmy([]); setSerialy([]); setHerci([]); setReziseri([]);
+      setWatchlist([]); setTop10Ids([]);
+    };
+
+    // Auth
+    let sessionInitialized = false;
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      sessionInitialized = true;
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      if (event === "SIGNED_IN" && sessionInitialized) {
+        clearData();
+        setLoading(true);
+        fetchAll().catch(err => {
+          console.error("Chyba načítání dat:", err);
+          setLoading(false);
+          setFetchError("Nepodařilo se načíst data. Zkontroluj připojení.");
+        });
+      } else if (event === "SIGNED_OUT") {
+        clearData();
+      }
+      if (event === "PASSWORD_RECOVERY") setResetModal(true);
+    });
 
     // 1) Okamžitý fetch – data se zobrazí co nejdříve
     fetchAll().catch(err => {
@@ -150,7 +172,8 @@ export default function App() {
 
   const setTop10 = async (ids) => {
     setTop10Ids(ids);
-    const { error } = await supabase.from("nastaveni").update({ top10: ids }).eq("id", 1);
+    if (!session) return;
+    const { error } = await supabase.from("nastaveni").upsert({ user_id: session.user.id, top10: ids }, { onConflict: "user_id" });
     if (error) alert("Top 10 se nepodařilo uložit: " + error.message);
   };
 
