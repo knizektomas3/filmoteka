@@ -296,8 +296,8 @@ function SelectInput({ label, value, onChange, options, placeholder }) {
   return (
     <Field label={label}>
       <select value={value ?? ""} onChange={e => onChange(e.target.value)} style={{ ...inp, cursor: "pointer" }}>
-        <option value="">{placeholder ?? "Vyberte..."}</option>
-        {options.map(o => <option key={o} value={o}>{o}</option>)}
+        <option value="" style={{ background: T.elevated, color: T.text }}>{placeholder ?? "Vyberte..."}</option>
+        {options.map(o => <option key={o} value={o} style={{ background: T.elevated, color: T.text }}>{o}</option>)}
       </select>
     </Field>
   );
@@ -1496,7 +1496,7 @@ function TabHeader({ count, onAdd, q, setQ, addLabel, onToggleFilters, activeFil
               color: T.muted, fontFamily: F.mono, fontSize: 11,
               padding: "5px 8px", cursor: "pointer", outline: "none",
             }}>
-              {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              {sortOptions.map(o => <option key={o.value} value={o.value} style={{ background: T.surface, color: T.text }}>{o.label}</option>)}
             </select>
           )}
           <span style={{ color: T.muted, marginLeft: "auto", flexShrink: 0 }}>{count} záz.</span>
@@ -1545,11 +1545,11 @@ function TabHeader({ count, onAdd, q, setQ, addLabel, onToggleFilters, activeFil
       )}
       {sortOptions && (
         <select value={sort} onChange={e => setSort(e.target.value)} style={{
-          background: "transparent", border: `1px solid ${T.border}`,
+          background: T.surface, border: `1px solid ${T.border}`,
           color: T.muted, fontFamily: F.mono, fontSize: 11,
           padding: "5px 8px", cursor: "pointer", outline: "none",
         }}>
-          {sortOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+          {sortOptions.map(o => <option key={o.value} value={o.value} style={{ background: T.surface, color: T.text }}>{o.label}</option>)}
         </select>
       )}
       <div style={{ flex: 1 }} />
