@@ -39,9 +39,13 @@ export async function stahnoutZalohu() {
 
 const TMDB_KEY = import.meta.env.VITE_TMDB_API_KEY;
 export async function fetchTmdbData(nazev, rok, typ = "movie") {
-  if (!TMDB_KEY || !nazev) return { ceskyNazev: null, posterUrl: null };
+  if (!TMDB_KEY || !nazev) return { ceskyNazev: null, posterUrl: null, candidates: [] };
   const endpoint = typ === "tv" ? "search/tv" : "search/movie";
   const getTitle = (item) => (typ === "tv" ? item.name : item.title) || null;
+  const getYear = (item) => {
+    const d = typ === "tv" ? item.first_air_date : item.release_date;
+    return d ? d.slice(0, 4) : null;
+  };
   const search = async (withYear) => {
     const yearParam = withYear && rok
       ? (typ === "tv" ? `&first_air_date_year=${rok}` : `&year=${rok}`)
@@ -50,19 +54,30 @@ export async function fetchTmdbData(nazev, rok, typ = "movie") {
     const timeout = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(`https://api.themoviedb.org/3/${endpoint}?api_key=${TMDB_KEY}&query=${encodeURIComponent(nazev)}${yearParam}&language=cs`, { signal: controller.signal });
-      if (!res.ok) return null;
+      if (!res.ok) return [];
       const data = await res.json();
-      return data.results?.[0] ?? null;
+      return data.results ?? [];
     } finally {
       clearTimeout(timeout);
     }
   };
   try {
-    let item = await search(true);
-    if (!item) item = await search(false);
-    if (!item) return { ceskyNazev: null, posterUrl: null };
-    const nazevCs = getTitle(item);
-    const posterUrl = item.poster_path ? `https://image.tmdb.org/t/p/w300${item.poster_path}` : null;
-    return { ceskyNazev: nazevCs && nazevCs !== nazev ? nazevCs : null, posterUrl };
-  } catch (e) { console.error("TMDB error:", e); return { ceskyNazev: null, posterUrl: null }; }
+    let results = await search(true);
+    if (!results.length) results = await search(false);
+    if (!results.length) return { ceskyNazev: null, posterUrl: null, candidates: [] };
+
+    const candidates = results.slice(0, 5).map(item => ({
+      ceskyNazev: getTitle(item),
+      posterUrl: item.poster_path ? `https://image.tmdb.org/t/p/w300${item.poster_path}` : null,
+      rok: getYear(item),
+      tmdbId: item.id,
+    }));
+
+    if (candidates.length === 1) {
+      const c = candidates[0];
+      return { ceskyNazev: c.ceskyNazev !== nazev ? c.ceskyNazev : null, posterUrl: c.posterUrl, candidates: [] };
+    }
+
+    return { ceskyNazev: null, posterUrl: null, candidates };
+  } catch (e) { console.error("TMDB error:", e); return { ceskyNazev: null, posterUrl: null, candidates: [] }; }
 }

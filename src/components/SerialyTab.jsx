@@ -37,12 +37,23 @@ export function SerialForm({ data, setData, herci }) {
   const { platformy } = useSettings();
   const u = (k, v) => setData(d => ({ ...d, [k]: v }));
   const [tmdbLoading, setTmdbLoading] = useState(false);
+  const [tmdbCandidates, setTmdbCandidates] = useState([]);
   const nacistZTmdb = async () => {
     setTmdbLoading(true);
+    setTmdbCandidates([]);
     const result = await fetchTmdbData(data.nazev, data.rok, "tv");
-    if (result.ceskyNazev) u("ceskyNazev", result.ceskyNazev);
-    if (result.posterUrl) u("posterUrl", result.posterUrl);
+    if (result.candidates?.length) {
+      setTmdbCandidates(result.candidates);
+    } else {
+      if (result.ceskyNazev) u("ceskyNazev", result.ceskyNazev);
+      if (result.posterUrl) u("posterUrl", result.posterUrl);
+    }
     setTmdbLoading(false);
+  };
+  const pickCandidate = (c) => {
+    if (c.ceskyNazev && c.ceskyNazev !== data.nazev) u("ceskyNazev", c.ceskyNazev);
+    if (c.posterUrl) u("posterUrl", c.posterUrl);
+    setTmdbCandidates([]);
   };
   return (
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 20px" }}>
@@ -58,6 +69,31 @@ export function SerialForm({ data, setData, herci }) {
             {tmdbLoading ? "…" : "Načíst z TMDB"}
           </button>
         </div>
+        {tmdbCandidates.length > 0 && (
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 11, color: T.muted, marginBottom: 6 }}>Nalezeno více výsledků – vyber správný seriál:</div>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              {tmdbCandidates.map(c => (
+                <button key={c.tmdbId} onClick={() => pickCandidate(c)} style={{
+                  background: T.surface, border: `1px solid ${T.border}`, borderRadius: 6,
+                  padding: 6, cursor: "pointer", textAlign: "center", width: 90,
+                  display: "flex", flexDirection: "column", alignItems: "center", gap: 4,
+                }}>
+                  {c.posterUrl
+                    ? <img src={c.posterUrl} alt={c.ceskyNazev} style={{ width: 72, height: 108, objectFit: "cover", borderRadius: 4 }} />
+                    : <div style={{ width: 72, height: 108, background: T.border, borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, color: T.muted }}>bez plakátu</div>
+                  }
+                  <div style={{ fontSize: 10, color: T.text, lineHeight: 1.3, wordBreak: "break-word" }}>{c.ceskyNazev}</div>
+                  {c.rok && <div style={{ fontSize: 9, color: T.muted }}>{c.rok}</div>}
+                </button>
+              ))}
+              <button onClick={() => setTmdbCandidates([])} style={{
+                background: "transparent", border: `1px solid ${T.border}`, borderRadius: 6,
+                padding: 6, cursor: "pointer", fontSize: 11, color: T.muted, alignSelf: "flex-start",
+              }}>✕ zrušit</button>
+            </div>
+          </div>
+        )}
       </div>
       <TextInput label="Rok vydání" value={data.rok} onChange={v => u("rok", v)} type="number" placeholder="2024" />
       <SelectInput label="Platforma" value={data.platforma} onChange={v => u("platforma", v)} options={platformy} />
