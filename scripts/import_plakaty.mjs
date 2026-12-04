@@ -2,8 +2,8 @@
  * Hromadný import plakátů z TMDB pro záznamy bez posterUrl.
  *
  * Spuštění:
- *   node scripts/import_plakaty.mjs
- *   node scripts/import_plakaty.mjs --dry-run   (jen výpis, nic neukládá)
+ *   node scripts/import_plakaty.mjs email@example.com heslo
+ *   node scripts/import_plakaty.mjs email@example.com heslo --dry-run
  *
  * Strategie výběru:
  *   - Pokud TMDB vrátí 1 výsledek → použije se automaticky
@@ -17,7 +17,15 @@ const SUPABASE_URL = "https://lnyycutvsfgerjguidgz.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxueXljdXR2c2ZnZXJqZ3VpZGd6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU5MDQ1MjUsImV4cCI6MjA5MTQ4MDUyNX0.blpeYBCRAijPVE_rTmAYyrxby2OZYGFq68Nf5MC--_w";
 const TMDB_KEY = "50428f919db804f620bab3f90793e659";
 
+const args = process.argv.slice(2).filter(a => !a.startsWith("--"));
+const EMAIL = args[0];
+const PASSWORD = args[1];
 const DRY_RUN = process.argv.includes("--dry-run");
+
+if (!EMAIL || !PASSWORD) {
+  console.error("Použití: node scripts/import_plakaty.mjs email heslo [--dry-run]");
+  process.exit(1);
+}
 const DELAY_MS = 270; // ~3.7 req/s, TMDB limit je 40/10s
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -135,7 +143,13 @@ async function processTable(table, typ) {
 }
 
 async function run() {
-  if (DRY_RUN) console.log("⚠️  DRY-RUN režim – do Supabase se nic neukládá\n");
+  if (DRY_RUN) {
+    console.log("⚠️  DRY-RUN režim – do Supabase se nic neukládá\n");
+  } else {
+    const { error } = await supabase.auth.signInWithPassword({ email: EMAIL, password: PASSWORD });
+    if (error) { console.error("Přihlášení selhalo:", error.message); process.exit(1); }
+    console.log("Přihlášen.\n");
+  }
 
   const filmyResult = await processTable("filmy", "movie");
   const serialyResult = await processTable("serialy", "tv");
