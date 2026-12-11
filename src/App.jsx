@@ -242,16 +242,16 @@ export default function App() {
           <div style={{ textAlign: "center", color: T.danger, padding: "80px 0", fontSize: 14 }}>{fetchError}</div>
         ) : (
           <>
-            {tab === "dashboard" && <DashboardTab filmy={filmy} serialy={serialy} herci={herci} reziseri={reziseri} />}
-            {tab === "filmy" && <FilmyTab filmy={filmy} setFilmy={setFilmy} herci={herci} reziseri={reziseri} isAdmin={isAdmin} userId={session?.user?.id} />}
-            {tab === "serialy" && <SerialyTab serialy={serialy} setSerialy={setSerialy} herci={herci} isAdmin={isAdmin} userId={session?.user?.id} />}
-            {tab === "herci" && <HerciTab herci={herci} setHerci={setHerci} filmy={filmy} serialy={serialy} reziseri={reziseri} isAdmin={isAdmin} userId={session?.user?.id} />}
-            {tab === "reziseri" && <ReziseriTab reziseri={reziseri} setReziseri={setReziseri} filmy={filmy} herci={herci} isAdmin={isAdmin} userId={session?.user?.id} />}
-            {tab === "bilance-filmy" && <BilanceFilmyTab filmy={filmy} />}
-            {tab === "bilance-serialy" && <BilanceSerialyTab serialy={serialy} />}
-            {tab === "rok-v-cislech" && <RokVCislech filmy={filmy} serialy={serialy} herci={herci} reziseri={reziseri} />}
-            {tab === "watchlist" && <WatchlistTab watchlist={watchlist} setWatchlist={setWatchlist} herci={herci} reziseri={reziseri} setFilmy={setFilmy} setSerialy={setSerialy} isAdmin={isAdmin} userId={session?.user?.id} />}
-            {tab === "top10" && <Top10Tab filmy={filmy} reziseri={reziseri} top10Ids={top10Ids} setTop10={setTop10} isAdmin={isAdmin} />}
+            <div style={{ display: tab === "dashboard" ? undefined : "none" }}><DashboardTab filmy={filmy} serialy={serialy} herci={herci} reziseri={reziseri} /></div>
+            <div style={{ display: tab === "filmy" ? undefined : "none" }}><FilmyTab filmy={filmy} setFilmy={setFilmy} herci={herci} reziseri={reziseri} isAdmin={isAdmin} userId={session?.user?.id} /></div>
+            <div style={{ display: tab === "serialy" ? undefined : "none" }}><SerialyTab serialy={serialy} setSerialy={setSerialy} herci={herci} isAdmin={isAdmin} userId={session?.user?.id} /></div>
+            <div style={{ display: tab === "herci" ? undefined : "none" }}><HerciTab herci={herci} setHerci={setHerci} filmy={filmy} serialy={serialy} reziseri={reziseri} isAdmin={isAdmin} userId={session?.user?.id} /></div>
+            <div style={{ display: tab === "reziseri" ? undefined : "none" }}><ReziseriTab reziseri={reziseri} setReziseri={setReziseri} filmy={filmy} herci={herci} isAdmin={isAdmin} userId={session?.user?.id} /></div>
+            <div style={{ display: tab === "bilance-filmy" ? undefined : "none" }}><BilanceFilmyTab filmy={filmy} /></div>
+            <div style={{ display: tab === "bilance-serialy" ? undefined : "none" }}><BilanceSerialyTab serialy={serialy} /></div>
+            <div style={{ display: tab === "rok-v-cislech" ? undefined : "none" }}><RokVCislech filmy={filmy} serialy={serialy} herci={herci} reziseri={reziseri} /></div>
+            <div style={{ display: tab === "watchlist" ? undefined : "none" }}><WatchlistTab watchlist={watchlist} setWatchlist={setWatchlist} herci={herci} reziseri={reziseri} setFilmy={setFilmy} setSerialy={setSerialy} isAdmin={isAdmin} userId={session?.user?.id} /></div>
+            <div style={{ display: tab === "top10" ? undefined : "none" }}><Top10Tab filmy={filmy} reziseri={reziseri} top10Ids={top10Ids} setTop10={setTop10} isAdmin={isAdmin} /></div>
           </>
         )}
       </div>
