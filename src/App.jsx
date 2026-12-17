@@ -57,15 +57,29 @@ export default function App() {
     document.body.style.margin = "0";
     document.body.style.background = T.bg;
 
+    const fetchAllRows = async (table) => {
+      const PAGE = 1000;
+      let all = [];
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase.from(table).select("*").range(from, from + PAGE - 1);
+        if (error) throw error;
+        all = all.concat(data ?? []);
+        if (!data || data.length < PAGE) break;
+        from += PAGE;
+      }
+      return { data: all };
+    };
+
     const fetchAll = (opts = {}) => {
       const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Timeout načítání (15s)")), 15000));
       return Promise.race([
         Promise.all([
-          supabase.from("herci").select("*").range(0, 999),
-          supabase.from("reziseri").select("*").range(0, 999),
-          supabase.from("filmy").select("*").range(0, 999),
-          supabase.from("serialy").select("*").range(0, 999),
-          supabase.from("watchlist").select("*").range(0, 999),
+          fetchAllRows("herci"),
+          fetchAllRows("reziseri"),
+          fetchAllRows("filmy"),
+          fetchAllRows("serialy"),
+          fetchAllRows("watchlist"),
           supabase.from("nastaveni").select("*").maybeSingle(),
         ]).then(([h, r, f, s, w, n]) => {
           setHerci(h.data ?? []);
